@@ -1,4 +1,4 @@
-import * as monaco from 'monaco-editor';
+import * as monaco from 'monaco-editor/editor';
 
 function trimTrailingEolSelection(
   m: monaco.editor.ITextModel,

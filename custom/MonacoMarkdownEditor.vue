@@ -21,7 +21,13 @@
 import { ref, onMounted, onBeforeUnmount, watch } from 'vue';
 import { useCoreStore } from '@/stores/core';
 import { callAdminForthApi } from '@/utils';
-import * as monaco from 'monaco-editor';
+// the root 'monaco-editor' entry also bundles the TS/CSS/HTML/JSON language services and their workers; we only need markdown
+import * as monaco from 'monaco-editor/editor';
+import 'monaco-editor/features/register.all';
+// register.all leaves out monaco's paste controller, which the full entry (and 0.45) loads and our paste handling was tested with
+import 'monaco-editor/editor/contrib/dropOrPasteInto/browser/copyPasteContribution';
+import 'monaco-editor/languages/definitions/register.all';  // grammars only (loaded on demand), so fenced code blocks keep their highlighting
+import EditorWorker from 'monaco-editor/editor/editor.worker?worker';
 import TurndownService from 'turndown';
 import { gfm, tables } from 'turndown-plugin-gfm';
 import { toggleWrapSmart } from './utils/monacoMarkdownToggle';
@@ -38,6 +44,12 @@ const editorContainer = ref<HTMLElement | null>(null);
 const content = ref(String(props.record?.[props.column.name] ?? ''));
 
 const isFocused = ref(false);
+
+// Monaco finds its worker through new URL(..., import.meta.url), which Vite copies unbundled, so the worker fails to start:
+// give it the worker bundled by Vite, unless another component of the SPA already did
+if (!window.MonacoEnvironment) {
+  window.MonacoEnvironment = { getWorker: () => new EditorWorker() };
+}
 
 const debug = (...args: any[]) => console.warn('[adminforth-markdown]', ...args);
 debug('MarkdownEditor module loaded');

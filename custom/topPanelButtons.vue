@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { markRaw } from 'vue';
-import * as monaco from 'monaco-editor';
+import * as monaco from 'monaco-editor/editor';
 import { toggleWrapSmart } from './utils/monacoMarkdownToggle';
 
 import {
