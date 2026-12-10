@@ -10,7 +10,6 @@
   "author": "DevForth (https://devforth.io)",
   "license": "ISC",
   "dependencies": {
-    "@iconify-prerendered/vue-heroicons": "^0.28.1721921294",
     "dompurify": "^3.5.1",
     "marked": "^15.0.7",
     "monaco-editor": "^0.45.0",
