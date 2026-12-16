@@ -249,8 +249,10 @@ export default class MarkdownPlugin extends AdminForthPlugin {
         if (title === null) {
           return null;
         }
+        // trim before the end-anchored regex: a leading \s* in it rescans every whitespace run, quadratic on crafted titles
         const cleaned = title
-          .replace(/\s*(?:\([^()]*\)|\[[^\[\]]*\])\s*$/, '')
+          .trim()
+          .replace(/(?:\([^()]*\)|\[[^\[\]]*\])$/, '')
           .trim();
         return cleaned || null;
       };
@@ -261,8 +263,8 @@ export default class MarkdownPlugin extends AdminForthPlugin {
         }
 
         // Markdown image syntax: ![alt](src) or ![alt](src "title") or ![alt](src 'title')
-        // no two whitespace quantifiers side by side and no [ in alt: both made matching quadratic on crafted input
-        const imageRegex = /!\[([^\[\]]*)\]\(\s*([^\s)]+)(?:\s+(?:"([^"]*)"|'([^']*)'))?\s*\)/g;
+        // no two whitespace quantifiers side by side, no [ in alt and no ( in src: each made matching quadratic on crafted input
+        const imageRegex = /!\[([^\[\]]*)\]\(\s*([^\s()]+)(?:\s+(?:"([^"]*)"|'([^']*)'))?\s*\)/g;
 
         // HTML embedded media links.
         // stops at the next < or >, and does not need the closing >, so an unclosed tag is not rescanned to the end
