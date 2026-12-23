@@ -848,7 +848,7 @@ async function uploadFileToS3(file: File): Promise<string | undefined> {
   const originalFilename = file.name.split('.').slice(0, -1).join('.') + `_${Date.now()}`;
   const originalExtension = file.name.split('.').pop();
 
-  const { uploadUrl, tagline, previewUrl, error, contentType: uploadContentType } = await callAdminForthApi({
+  const { uploadUrl, uploadExtraParams, previewUrl, error, contentType: uploadContentType } = await callAdminForthApi({
     path: `/plugin/${props.meta.uploadPluginInstanceId}/get_file_upload_url`,
     method: 'POST',
     body: {
@@ -872,7 +872,7 @@ async function uploadFileToS3(file: File): Promise<string | undefined> {
   const xhr = new XMLHttpRequest();
   xhr.open('PUT', uploadUrl, true);
   xhr.setRequestHeader('Content-Type', uploadContentType || file.type);
-  xhr.setRequestHeader('x-amz-tagging', tagline);
+  uploadExtraParams && Object.entries(uploadExtraParams).forEach(([key, value]: [string, string]) => xhr.setRequestHeader(key, value));
   xhr.send(file);
 
   return new Promise<string>((resolve, reject) => {
