@@ -728,7 +728,6 @@ onMounted(async () => {
     // the component isn't running or logs are being stripped.
     const onGlobalPaste = async (e: ClipboardEvent) => {
       if ((e as any).__adminforthMarkdownHandled) return;
-      (e as any).__adminforthMarkdownHandled = true;
 
       const targetEl = e.target as HTMLElement | null;
       const dt = e.clipboardData;
@@ -745,6 +744,7 @@ onMounted(async () => {
       if (!targetEl || !domNode.contains(targetEl)) return;
       if (!(editor.hasTextFocus?.() || isFocused.value)) return;
       if (!dt) return;
+      (e as any).__adminforthMarkdownHandled = true;
 
       const imageBlobs: Blob[] = [];
 

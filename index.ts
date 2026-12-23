@@ -218,7 +218,7 @@ export default class MarkdownPlugin extends AdminForthPlugin {
         if (!key) {
           return null;
         }
-        return decodeURIComponent(key);
+        try { return decodeURIComponent(key); } catch { return null; }
       };
 
       const upsertMeta = (
@@ -430,7 +430,6 @@ export default class MarkdownPlugin extends AdminForthPlugin {
         async ({ recordId, updates, adminUser }: { recordId: any, updates: any, adminUser: AdminUser }) => {
           process.env.HEAVY_DEBUG && console.log('⚓ Cought hook', recordId, 'updates', updates);
           if (updates[this.options.fieldName] === undefined) {
-            console.log('⚓ Cought hook', recordId, 'updates', updates);
             // field was not changed, do nothing
             return { ok: true };
           }
