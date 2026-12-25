@@ -93,7 +93,7 @@ export default class MarkdownPlugin extends AdminForthPlugin {
         p.pluginOptions.pathColumnName === this.options.attachments!.attachmentFieldName
       );
       if (!plugin) {
-        throw new Error(`${plugin} Plugin for attachment field '${this.options.attachments!.attachmentFieldName}' not found in resource '${this.options.attachments!.attachmentResource}', please check if Upload Plugin is installed on the field ${this.options.attachments!.attachmentFieldName}`);
+        throw new Error(`Upload plugin for attachment field '${this.options.attachments!.attachmentFieldName}' not found in resource '${this.options.attachments!.attachmentResource}', please check if Upload Plugin is installed on the field ${this.options.attachments!.attachmentFieldName}`);
       }
 
       if (!plugin.pluginOptions.storageAdapter.objectCanBeAccesedPublicly()) {
