@@ -17,37 +17,24 @@
            prose-pre:my-0
            prose-hr:my-1
            prose-table:my-0
-           leading-[1.5]
-           dark:[&_th]:text-darkShowTableBodyText
-           dark:[&_td]:text-darkShowTableBodyText
-           [&_thead]:border-b-lightInputBorder
-           dark:[&_thead]:border-b-darkInputBorder
-           dark:[&_code]:text-darkShowTableBodyText
-           dark:[&_h1]:text-darkShowTableBodyText
-           dark:[&_h2]:text-darkShowTableBodyText
-           dark:[&_h3]:text-darkShowTableBodyText
-           dark:[&_strong]:text-darkShowTableBodyText
-           [&_a]:text-lightPrimary
-           dark:[&_a]:text-darkPrimary
-           [&_pre]:bg-lightSecondaryDarken
-           [&_pre]:text-lightInputText
-           dark:[&_pre]:bg-darkSecondaryLighten
-           dark:[&_pre]:text-darkInputText
-           [&_del]:text-lightInputIconColor
-           dark:[&_del]:text-darkInputIconColor
-           prose-h1:text-lightShowTableBodyText
-           prose-h2:text-lightShowTableBodyText
-           prose-h3:text-lightShowTableBodyText
-           prose-ul:text-lightShowTableBodyText
-           prose-ol:text-lightShowTableBodyText
-           prose-th:text-lightShowTableBodyText
-           prose-td:text-lightShowTableBodyText
-           prose-strong:text-lightShowTableBodyText
+           leading-normal
+           [&_thead]:border-b-border-control
+           [&_code]:text-text
+           [&_a]:text-primary
+           [&_pre]:bg-surface-hover
+           [&_pre]:text-text
+           [&_del]:text-text-muted
+           prose-h1:text-text
+           prose-h2:text-text
+           prose-h3:text-text
+           prose-ul:text-text
+           prose-ol:text-text
+           prose-th:text-text
+           prose-td:text-text
+           prose-strong:text-text
            prose-hr:leading-none
-           text-lightShowTableBodyText
-           dark:text-darkShowTableBodyText
-           prose-p:text-lightShowTableBodyText
-           dark:prose-p:text-darkShowTableBodyText
+           text-text
+           prose-p:text-text
            "
            :class="compactPreviewStyles"
       ></div>
@@ -56,7 +43,7 @@
       v-if="isOverflowing || expanded"
       @click="expanded = !expanded"
       type="button"
-      class="af-markdown-show-more mt-1 text-sm font-medium text-lightPrimary underline decoration-lightPrimary/30 underline-offset-[3px] hover:decoration-lightPrimary dark:text-darkPrimary dark:decoration-darkPrimary/40 dark:hover:decoration-darkPrimary"
+      class="af-markdown-show-more mt-1 text-sm font-medium text-primary underline decoration-primary/30 underline-offset-[3px] hover:decoration-primary dark:decoration-primary/40"
     >
       {{ expanded ? $t('Show less') : $t('Show more') }}
     </button>
@@ -83,15 +70,15 @@ import DOMPurify from "dompurify";
       return `
         prose-ul:leading-[0.2]
         prose-ol:leading-[0.2]
-        prose-li:leading-[1]
-        prose-h1:leading-[1]
-        prose-h2:leading-[1]
-        prose-h3:leading-[1]
+        prose-li:leading-none
+        prose-h1:leading-none
+        prose-h2:leading-none
+        prose-h3:leading-none
         prose-h1:text-[1.2rem]
         prose-h2:text-[1.1rem]
         prose-h3:text-[1rem]
         prose-p:text-sm
-        prose-p:leading-[1.5]
+        prose-p:leading-normal
         prose-ul:text-sm
         prose-blockquote:my-0
       `

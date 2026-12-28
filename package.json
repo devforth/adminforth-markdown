@@ -33,7 +33,7 @@
     "url": "https://github.com/devforth/adminforth-markdown.git"
   },
   "peerDependencies": {
-    "adminforth": "^4.22.0"
+    "adminforth": "^5.0.0"
   },
   "release": {
     "plugins": [

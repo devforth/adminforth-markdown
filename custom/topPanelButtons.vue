@@ -111,7 +111,7 @@ const buttons = [
 </script>
 
 <template>
-  <div class="af-markdown-toolbar flex flex-wrap items-center gap-0.5 px-1.5 py-1 border-b border-lightInputBorder dark:border-darkInputBorder w-full box-border">
+  <div class="af-markdown-toolbar flex flex-wrap items-center gap-0.5 px-1.5 py-1 border-b border-border-control w-full box-border">
     <template v-for="btn in buttons" :key="btn.id">
       <Button
         v-if="isBtnVisible(btn.id)"
@@ -125,7 +125,7 @@ const buttons = [
       >
         <component :is="btn.icon" />
       </Button>
-      <div v-if="btn.separator && isBtnVisible(btn.id)" class="w-px h-4 mx-1.5 bg-lightInputBorder dark:bg-darkInputBorder"></div>
+      <div v-if="btn.separator && isBtnVisible(btn.id)" class="w-px h-4 mx-1.5 bg-border-control"></div>
     </template>
   </div>
 </template>

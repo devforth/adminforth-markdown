@@ -1,11 +1,11 @@
 <template>
   <!-- the toolbar and the text share one frame, it gets the focus ring of inputs -->
   <div
-    class="af-markdown-editor mb-2 w-full flex flex-col rounded-default border shadow-customLight transition-[border-color,box-shadow]
-      bg-lightInputBackground dark:bg-darkInputBackground"
+    class="af-markdown-editor mb-2 w-full flex flex-col rounded-default border shadow-control transition-[border-color,box-shadow]
+      bg-surface"
     :class="isFocused
-      ? 'border-lightInputFocusBorder ring-[3px] ring-lightInputFocusRing dark:border-darkInputFocusBorder dark:ring-darkInputFocusRing'
-      : 'border-lightInputBorder hover:border-lightInputBorderHover dark:border-darkInputBorder dark:hover:border-darkInputBorderHover'"
+      ? 'border-primary ring-[3px] ring-ring'
+      : 'border-border-control hover:border-border-control-hover'"
   >
     <TopPanelButtons :editor="editor" :meta="meta" />
     <!-- font-mono gives Monaco the mono font of the theme -->

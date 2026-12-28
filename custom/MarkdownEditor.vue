@@ -20,7 +20,7 @@ const MonacoMarkdownEditor = defineAsyncComponent({
   loader: () => import('./MonacoMarkdownEditor.vue'),
   loadingComponent: {
     render: () => h('div', {
-      class: 'af-markdown-editor mb-2 w-full h-[199px] rounded-default border shadow-customLight border-lightInputBorder bg-lightInputBackground dark:border-darkInputBorder dark:bg-darkInputBackground',
+      class: 'af-markdown-editor mb-2 w-full h-[199px] rounded-default border shadow-control border-border-control bg-surface',
     }),
   },
   delay: 0,
