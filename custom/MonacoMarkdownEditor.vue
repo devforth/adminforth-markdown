@@ -7,7 +7,7 @@
       ? 'border-lightInputFocusBorder ring-[3px] ring-lightInputFocusRing dark:border-darkInputFocusBorder dark:ring-darkInputFocusRing'
       : 'border-lightInputBorder hover:border-lightInputBorderHover dark:border-darkInputBorder dark:hover:border-darkInputBorderHover'"
   >
-    <TopPanelButtons :editor="editor" :meta="meta" />
+    <TopPanelButtons :editor="toolbarEditor" :meta="meta" />
     <!-- font-mono gives Monaco the mono font of the theme -->
     <div
       ref="editorContainer"
@@ -18,7 +18,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, onBeforeUnmount, watch } from 'vue';
+import { ref, shallowRef, onMounted, onBeforeUnmount, watch } from 'vue';
 import { useCoreStore } from '@/stores/core';
 import { callAdminForthApi } from '@/utils';
 // the root 'monaco-editor' entry also bundles the TS/CSS/HTML/JSON language services and their workers; we only need markdown
@@ -255,6 +255,8 @@ function getTurndownService(): TurndownService {
 
 
 let editor: monaco.editor.IStandaloneCodeEditor | null = null;
+// the toolbar is drawn before the editor exists and has to learn about it
+const toolbarEditor = shallowRef<monaco.editor.IStandaloneCodeEditor | null>(null);
 let model: monaco.editor.ITextModel | null = null;
 const disposables: monaco.IDisposable[] = [];
 let removePasteListener: (() => void) | null = null;
@@ -569,6 +571,7 @@ onMounted(async () => {
       },
       scrollBeyondLastColumn: 0,
     });
+    toolbarEditor.value = editor;
     disposables.push(editor.onDidContentSizeChange(fitHeight));
     fitHeight();
     // Monaco measures the font once, a web font which loads later needs a new measurement

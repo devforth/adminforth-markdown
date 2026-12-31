@@ -1,4 +1,4 @@
-import { AdminForthPlugin, AdminForthResource, IAdminForth, Filters, AdminUser} from "adminforth";
+import { AdminForthPlugin, AdminForthResource, IAdminForth, Filters, AdminUser, encodeRecordId } from "adminforth";
 import { PluginOptions } from "./types.js";
 
 type ResourceHooks = NonNullable<AdminForthResource['hooks']>;
@@ -162,7 +162,6 @@ export default class MarkdownPlugin extends AdminForthPlugin {
       meta: commonMeta,
     };
 
-    const editorRecordPkField = resourceConfig.columns.find(c => c.primaryKey)!;
     const attachmentsConfig = this.options.attachments;
     if (attachmentsConfig) {
       const attachmentPkName = this.attachmentResource.columns.find(c => c.primaryKey)!.name;
@@ -213,6 +212,11 @@ export default class MarkdownPlugin extends AdminForthPlugin {
         if (!shouldTrackUrl(srcTrimmed)) {
           return null;
         }
+        const keyFromUploadPlugin = await (this.uploadPlugin as any).getKeyFromUrl?.(srcTrimmed);
+        if (keyFromUploadPlugin) {
+          return keyFromUploadPlugin;
+        }
+        // an address which the storage does not build now, e.g. from before a change of its base URL
         const srcNoQuery = stripQueryAndHash(srcTrimmed);
         const key = extractKeyFromUrl(srcNoQuery);
         if (!key) {
@@ -263,8 +267,8 @@ export default class MarkdownPlugin extends AdminForthPlugin {
         }
 
         // Markdown image syntax: ![alt](src) or ![alt](src "title") or ![alt](src 'title')
-        // no two whitespace quantifiers side by side, no [ in alt and no ( in src: each made matching quadratic on crafted input
-        const imageRegex = /!\[([^\[\]]*)\]\(\s*([^\s()]+)(?:\s+(?:"([^"]*)"|'([^']*)'))?\s*\)/g;
+        // no two whitespace quantifiers side by side, no [ in alt and no unclosed ( in src: each made matching quadratic on crafted input
+        const imageRegex = /!\[([^\[\]]*)\]\(\s*([^\s()]+(?:\([^\s()]*\)[^\s()]*)*)(?:\s+(?:"([^"]*)"|'([^']*)'))?\s*\)/g;
 
         // HTML embedded media links.
         // stops at the next < or >, and does not need the closing >, so an unclosed tag is not rescanned to the end
@@ -419,7 +423,7 @@ export default class MarkdownPlugin extends AdminForthPlugin {
         process.env.HEAVY_DEBUG && console.log('📸 Found attachment keys', keys);
         // create attachment records
         await createAttachmentRecords(
-          adminforth, record[editorRecordPkField.name], metas, adminUser);
+          adminforth, encodeRecordId(resourceConfig, record), metas, adminUser);
 
         return { ok: true };
       });
@@ -445,13 +449,15 @@ export default class MarkdownPlugin extends AdminForthPlugin {
           process.env.HEAVY_DEBUG && console.log('📸 Existing keys (from db)', existingKeys)
           process.env.HEAVY_DEBUG && console.log('📸 Found new keys (from text)', newKeys);
 
-          const toDelete = existingKeys.filter(key => !newKeys.includes(key));
-          const toAdd = newKeys.filter(key => !existingKeys.includes(key));
+          const existingKeySet = new Set(existingKeys);
+          const newKeySet = new Set(newKeys);
+          const toDelete = existingKeys.filter(key => !newKeySet.has(key));
+          const toAdd = newKeys.filter(key => !existingKeySet.has(key));
 
           process.env.HEAVY_DEBUG && console.log('📸 Found keys to delete', toDelete)
           process.env.HEAVY_DEBUG && console.log('📸 Found keys to add', toAdd);
 
-          const metasToAdd = metas.filter(m => toAdd.includes(m.key));
+          const metasToAdd = metas.filter(m => !existingKeySet.has(m.key));
           await Promise.all([
             deleteAttachmentRecords(adminforth, recordId, toDelete, adminUser),
             createAttachmentRecords(adminforth, recordId, metasToAdd, adminUser)
@@ -470,13 +476,13 @@ export default class MarkdownPlugin extends AdminForthPlugin {
         async ({ record, adminUser }: { record: any, adminUser: AdminUser }) => {
           const existingAparts = await adminforth.resource(attachmentsConfig.attachmentResource).list(
             [
-              Filters.EQ(attachmentsConfig.attachmentRecordIdFieldName, record[editorRecordPkField.name]),
+              Filters.EQ(attachmentsConfig.attachmentRecordIdFieldName, encodeRecordId(resourceConfig, record)),
               Filters.EQ(attachmentsConfig.attachmentResourceIdFieldName, resourceConfig.resourceId)
             ]
           );
           const existingKeys = existingAparts.map((a: any) => a[attachmentsConfig.attachmentFieldName]);
           process.env.HEAVY_DEBUG && console.log('📸 Found keys to delete', existingKeys);
-          await deleteAttachmentRecords(adminforth, record[editorRecordPkField.name], existingKeys, adminUser);
+          await deleteAttachmentRecords(adminforth, encodeRecordId(resourceConfig, record), existingKeys, adminUser);
 
           return { ok: true };
         }
