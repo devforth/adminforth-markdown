@@ -167,7 +167,7 @@ export default class MarkdownPlugin extends AdminForthPlugin {
       const attachmentPkName = this.attachmentResource.columns.find(c => c.primaryKey)!.name;
       const hooks = resourceConfig.hooks as FilledResourceHooks;
 
-      type AttachmentMeta = { key: string; alt: string | null; title: string | null };
+      type AttachmentMeta = { key: string; alt: string | null; title: string | null; onlyMentioned?: boolean };
 
       const stripQueryAndHash = (value: string) => value.split('#')[0].split('?')[0];
 
@@ -261,7 +261,7 @@ export default class MarkdownPlugin extends AdminForthPlugin {
         return cleaned || null;
       };
 
-      async function getAttachmentMetas(markdown: string): Promise<AttachmentMeta[]> {
+      const getAttachmentMetas = async (markdown: string, existingKeys: string[] = []): Promise<AttachmentMeta[]> => {
         if (!markdown) {
           return [];
         }
@@ -300,6 +300,22 @@ export default class MarkdownPlugin extends AdminForthPlugin {
           upsertMeta(byKey, key, {});
         }
 
+        // links, plain addresses and other tags: the file has to stay, but it can belong to another record, so it gets no attachment record
+        try {
+          let urlPrefix: string | undefined;
+          for (const [url] of markdown.replace(/data:[\w/+.-]+;base64,[\w+/=]*/gi, '').matchAll(/(?:https?:\/)?\/(?:[^\s"<>()[\]`|\\]|\([^\s"<>()]*\))+(?<![.,:;!?*_~'])/gi)) {
+            urlPrefix ??= await (this.uploadPlugin as any).getUrlPrefix?.();
+            const key = await (this.uploadPlugin as any).getKeyFromUrl?.(url, urlPrefix);
+            if (key && !byKey.has(key)) {
+              byKey.set(key, { key, alt: null, title: null, onlyMentioned: true });
+            }
+          }
+        } catch (err) {
+          console.error('Error looking for linked files', err);
+          // nobody knows which files the text still links, so none of them goes
+          existingKeys.forEach((key) => byKey.has(key) || byKey.set(key, { key, alt: null, title: null, onlyMentioned: true }));
+        }
+
         return [...byKey.values()];
       }
 
@@ -316,6 +332,11 @@ export default class MarkdownPlugin extends AdminForthPlugin {
         try {
           await Promise.all(metas.map(async (meta) => {
             try {
+              // a file of another attachment record gets one here too, so that it stays when that one goes
+              if (meta.onlyMentioned && !await adminforth.resource(attachmentsConfig.attachmentResource).count(Filters.EQ(attachmentsConfig.attachmentFieldName, meta.key))) {
+                await (this.uploadPlugin as any).markKeyForNotDeletion(meta.key);
+                return;
+              }
               const recordToCreate: any = {
                 [attachmentsConfig.attachmentFieldName]: meta.key,
                 [attachmentsConfig.attachmentRecordIdFieldName]: recordId,
@@ -443,7 +464,7 @@ export default class MarkdownPlugin extends AdminForthPlugin {
           ]);
           const existingKeys = existingAparts.map((a: any) => a[attachmentsConfig.attachmentFieldName]);
 
-          const metas = await getAttachmentMetas(updates[this.options.fieldName]);
+          const metas = await getAttachmentMetas(updates[this.options.fieldName], existingKeys);
           const newKeys = metas.map(m => m.key);
 
           process.env.HEAVY_DEBUG && console.log('📸 Existing keys (from db)', existingKeys)
